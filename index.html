@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מורה נבוכים: מידע טיפולי ו-AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400..700&family=Assistant:wght@400..700&display=swap">
+<style>
+/* VOICE  calm, clinical, a professional field guide for therapists
+   IDEA   a clinic's decision card: three levels of environment, read like a triage sheet
+   PICTURE the live scenario sheet: pick a clinical task, three level columns answer with a verdict
+   COLOUR deep clinic purple field, light lavender ground, amber / blue / purple for levels 1-3
+   TYPE   Rubik (headings) + Assistant (text), same as the workshop deck
+   LAYOUT laptop: title and lede beside the scenario sheet on the purple band; phone: title, sheet, rest */
+:root{color-scheme:light dark;
+--bg:light-dark(#FAF8FC,#131020);--ink:light-dark(#1E1633,#EEE9F7);--muted:light-dark(#564E6B,#B9B0CD);
+--card:light-dark(#FEFDFF,#1C172E);--line:light-dark(#E3DCEE,#2F2747);--band:light-dark(#3D1C70,#22113D);
+--t1:light-dark(#A8480C,#F2934F);--t1s:light-dark(#FCEDE1,#3A2112);--t2:light-dark(#1C5AA6,#74AEF0);--t2s:light-dark(#E4EEFA,#132A45);
+--t3:light-dark(#44207A,#BFA2F0);--t3s:light-dark(#EEE7F8,#2A1D45);--ok:light-dark(#1F6B45,#6FD39E);--no:light-dark(#9B1C2E,#F2899A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Assistant',Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Rubik',Arial,sans-serif;line-height:1.1;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,40px);font-weight:700}
+h3{font-size:20px;font-weight:700}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.lead{color:var(--muted);max-width:68ch;margin-top:12px}
+nav{position:sticky;top:0;z-index:5;background:var(--band);border-bottom:1px solid color-mix(in srgb,#fff 12%,transparent)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);scrollbar-width:none}
+nav a{flex:none;color:#EFE6FF;text-decoration:none;font-size:15px;padding:8px 14px;border-radius:999px}
+nav a:hover,nav a:focus-visible{background:color-mix(in srgb,#fff 14%,transparent);outline:none}
+.hero{background:var(--band);color:#FFFDF9;padding-top:clamp(28px,4vw,56px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}
+.hero h1{font-size:clamp(34px,4.6vw,56px);font-weight:700}
+.hero h1 span{display:block;font-size:.5em;font-weight:500;color:#D9C8F2;margin-bottom:10px}
+.hero p.l{color:#E6DCF6;margin-top:18px;font-size:18px}
+.rule{margin-top:24px;border-top:1px solid color-mix(in srgb,#fff 22%,transparent);padding-top:18px;display:grid;gap:10px}
+.rule div{display:flex;gap:12px;align-items:baseline;color:#F4EEFF}
+.rule b{flex:none;font-family:'Rubik';font-size:14px;padding:3px 10px;border-radius:999px;color:#1E1633}
+.sheet{background:var(--card);color:var(--ink);border-radius:20px;padding:clamp(16px,2.2vw,26px);box-shadow:0 18px 40px -24px #0008}
+.sheet h3{font-size:17px;color:var(--muted);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.chip{font:600 15px 'Assistant';min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--t3)}
+.chip:focus-visible{outline:3px solid var(--t2);outline-offset:2px}
+.chip[aria-pressed=true]{background:var(--t3);border-color:var(--t3);color:var(--card)}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.col{border-radius:16px;border:1.5px solid var(--line);overflow:hidden;display:flex;flex-direction:column}
+.col header{padding:12px 14px;color:#FFFDF9}
+.col header small{display:block;font-size:13px;opacity:.85}
+.col header strong{font-family:'Rubik';font-size:17px;line-height:1.2;display:block}
+.c1 header{background:#A8480C}.c2 header{background:#1C5AA6}.c3 header{background:#44207A}
+.v{padding:14px;display:grid;gap:8px;align-content:start;flex:1;transition:opacity .25s}
+.v.fade{opacity:0}
+.badge{justify-self:start;font:700 15px 'Rubik';line-height:1.35;padding:4px 12px;border-radius:12px;border:1.5px solid}
+.b-yes{color:var(--ok);border-color:var(--ok)}
+.b-cond{color:var(--t1);border-color:var(--t1)}
+.b-no{color:var(--no);border-color:var(--no)}
+.v p{font-size:15.5px;line-height:1.45}
+.foot{font-size:14px;color:var(--muted);margin-top:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.prob{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 22px 24px;display:grid;gap:10px;align-content:start}
+.prob .n{font:700 40px/1 'Rubik';color:var(--t3)}
+.prob p{color:var(--muted);font-size:16px}
+.tbl{overflow-x:auto;margin-top:26px;border-radius:18px;border:1px solid var(--line);background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{padding:12px 16px;text-align:right;vertical-align:top;border-bottom:1px solid var(--line)}
+thead th{color:#FFFDF9;font-family:'Rubik';font-size:17px;vertical-align:bottom}
+thead th small{display:block;font:400 14px 'Assistant';opacity:.9;margin-top:4px}
+thead .k{background:var(--band);width:20%}
+thead .h1{background:#A8480C}thead .h2{background:#1C5AA6}thead .h3{background:#44207A}
+tbody th{font-family:'Rubik';font-weight:600;font-size:16px;width:20%}
+tr.grp td{background:var(--t3s);color:var(--t3);font:700 15px 'Rubik';padding:8px 16px}
+td.key{background:var(--t2s)}
+tr.verd td{font-family:'Rubik';font-weight:700}
+tr.verd td:nth-child(2){color:var(--t1)}tr.verd td:nth-child(3){color:var(--t2)}tr.verd td:nth-child(4){color:var(--t3)}
+.cl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:26px}
+.grp2{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+.grp2 h3{margin-bottom:10px}
+.grp2 label{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);cursor:pointer;font-size:16px}
+.grp2 label:first-of-type{border-top:0}
+.grp2 input{flex:none;width:20px;height:20px;margin-top:3px;accent-color:#44207A}
+.grp2 label span small{display:block;color:var(--muted);font-size:14.5px}
+.prog{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:20px}
+.bar{flex:1 1 240px;height:12px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--t3);transition:width .3s}
+.prog b{font-family:'Rubik';white-space:nowrap}
+.btn{font:600 15px 'Assistant';min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--t2);outline-offset:2px}
+.deid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;margin-top:26px;align-items:start}
+.ids{display:flex;flex-wrap:wrap;gap:8px}
+.ids span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:15.5px}
+.ba{display:grid;gap:12px}
+.ba div{border-radius:16px;padding:16px 18px;border:1.5px solid}
+.ba .bf{border-color:var(--no);background:color-mix(in srgb,var(--no) 7%,var(--card))}
+.ba .af{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 7%,var(--card))}
+.ba strong{display:block;font-family:'Rubik';font-size:15px;margin-bottom:4px}
+mark{background:color-mix(in srgb,var(--no) 22%,transparent);color:inherit;border-radius:4px;padding:0 3px}
+.note{font-size:14px;color:var(--muted)}
+.final{background:var(--band);color:#FFFDF9}
+.final .rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.final .rows div{border-top:3px solid #D9C8F2;padding-top:14px}
+.final .rows strong{font-family:'Rubik';font-size:20px;display:block;margin-bottom:6px}
+.final p{color:#E6DCF6}
+.src{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px;margin-top:18px;padding:0;list-style:none}
+.src li{font-size:15.5px;border-top:1px solid var(--line);padding-top:8px}
+.src a{text-decoration-color:var(--t3);text-underline-offset:3px}
+footer{padding:28px max(5vw,16px);color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}nav{position:static}}
+@media(max-width:600px){
+.lv,.grid3,.cl,.deid,.final .rows,.src{grid-template-columns:minmax(0,1fr)}
+.col header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+table{font-size:15px}thead{display:none}
+.stack tr{display:grid;padding:10px 14px;border-bottom:1px solid var(--line)}
+.stack th,.stack td{border:0;padding:4px 0;width:auto}
+.stack td{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px}
+.stack td::before{content:attr(data-l);color:var(--muted);font:600 13.5px 'Assistant'}
+.stack tr.grp td{display:block}.stack tr.grp td::before{content:none}
+td.key{background:none}.stack td.key{color:var(--t2)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.v,.bar i{transition:none}}
+</style>
+</head>
+<body>
+<nav aria-label="ניווט במדריך"><div class="wrap">
+<a href="#top">המפה</a><a href="#problems">הבעיות</a><a href="#compare">השוואה</a><a href="#check">נקודות לבחינה</a><a href="#deid">התממה</a><a href="#sources">מקורות</a>
+</div></nav>
+
+<header class="band hero" id="top"><div class="wrap">
+<div>
+<h1><span>מורה נבוכים</span>מידע טיפולי ובינה מלאכותית</h1>
+<p class="l">ההבחנה היא בין רמות של סביבת עבודה, לא בין מותגים. אותו Gemini או Claude יכול להיות ברמה 1 או ברמה 2: זה תלוי בחוזה, בתצורה ובשאלה של מי החשבון.</p>
+<div class="rule">
+<div><b style="background:#F6C9A6">רמה 1</b><span>כלי AI כללי, בלי הסכם למידע בריאותי</span></div>
+<div><b style="background:#B9D4F5">רמה 2</b><span>פלטפורמה כללית עם הסכם בריאות, בחשבון של הקליניקה</span></div>
+<div><b style="background:#D9C8F2">רמה 3</b><span>מערכת AI קלינית ייעודית לעבודה טיפולית</span></div>
+</div>
+</div>
+<section class="sheet" aria-labelledby="sh">
+<h3 id="sh">בחרו משימה קלינית, וראו מה מותר בכל רמה</h3>
+<div class="chips" id="chips" role="group" aria-label="משימות"></div>
+<div class="lv">
+<div class="col c1"><header><small>רמה 1</small><strong>כלי AI כללי</strong></header><div class="v" id="v1"></div></div>
+<div class="col c2"><header><small>רמה 2</small><strong>פלטפורמה + הסכם</strong></header><div class="v" id="v2"></div></div>
+<div class="col c3"><header><small>רמה 3</small><strong>מערכת קלינית ייעודית</strong></header><div class="v" id="v3"></div></div>
+</div>
+<p class="foot" id="tip"></p>
+</section>
+</div></header>
+
+<section class="band" id="problems"><div class="wrap">
+<h2>שש בעיות שכדאי להכיר לפני שמעלים</h2>
+<p class="lead">רוב הטעויות לא נובעות מכלי ״לא בטוח״, אלא מבלבול בין אבטחה, הרשאה ובעלות.</p>
+<div class="grid3" id="probs"></div>
+</div></section>
+
+<section class="band" id="compare" style="padding-top:0"><div class="wrap">
+<h2>שלוש הרמות, זו מול זו</h2>
+<p class="lead">החלק העליון מראה מה מבדיל בין הרמות. החלק התחתון מראה מה מותר בכל אחת מהן. העמודה של רמה 2 מודגשת היכן שהתנאים שלה מכריעים.</p>
+<div class="tbl"><table class="stack">
+<thead><tr><th class="k" scope="col">הקריטריון</th><th class="h1" scope="col">רמה 1 · כלי AI כללי<small>ChatGPT, Gemini, Claude אישי או Team, Workspace בלי BAA</small></th><th class="h2" scope="col">רמה 2 · פלטפורמה + הסכם בריאות<small>Workspace עם BAA, Claude Enterprise עם HIPAA</small></th><th class="h3" scope="col">רמה 3 · מערכת קלינית ייעודית<small>מערכת AI שנבנתה לעבודה טיפולית</small></th></tr></thead>
+<tbody id="tb"></tbody>
+</table></div>
+</div></section>
+
+<section class="band" id="check" style="background:var(--t3s)"><div class="wrap">
+<h2>נקודות לבחינה לפני שבוחרים כלי</h2>
+<p class="lead">עברו על הרשימה מול הכלי שאתם שוקלים. סעיף שאין לו תשובה ברורה הוא סיבה לעצור, או לחזור לרמה 1 עם התממה.</p>
+<div class="prog"><div class="bar" aria-hidden="true"><i id="pb"></i></div><b id="pc"></b><button class="btn" id="rs" type="button">איפוס</button></div>
+<div class="cl" id="cl"></div>
+</div></section>
+
+<section class="band" id="deid"><div class="wrap">
+<h2>התממה: מה מוציאים, ואיך זה נראה</h2>
+<p class="lead">בהתייעצות על מקרה כמעט אף פעם לא צריך את הזהות. בקהילה קטנה, צירוף של גיל, עיר ואירוע מספיק כדי לזהות, ולכן מסירים גם פרטים שנראים תמימים.</p>
+<div class="deid">
+<div><h3 style="margin-bottom:12px">מה מסירים</h3><div class="ids" id="ids"></div></div>
+<div class="ba">
+<div class="bf"><strong>לפני</strong><p><mark>דניאל לוי</mark>, <mark>בן 9 וחצי</mark>, תלמיד כיתה ג׳ <mark>בבית הספר ״אלון״ ברעננה</mark>. <mark>אביו רופא במחלקת הילדים בבית החולים המקומי</mark>. הופנה <mark>ב-3 במרץ</mark> בעקבות קשיי ריכוז והתפרצויות בכיתה.</p></div>
+<div class="af"><strong>אחרי</strong><p>ילד בגיל בית ספר יסודי. אחד ההורים עובד במערכת הבריאות. הופנה בעקבות קשיי ריכוז והתפרצויות בכיתה.</p></div>
+<p class="note">דוגמה בדויה לצורך המחשה.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band final"><div class="wrap">
+<h2>הכלל המעשי</h2>
+<div class="rows">
+<div><strong>עבודה קלינית מלאה</strong><p>רשומה, תמלול, דוחות והתייעצות על חומר מזוהה: במערכת קלינית ייעודית.</p></div>
+<div><strong>חומר מזוהה בכלי כללי</strong><p>רק ברמה 2, בחשבון של הקליניקה, עם הסכם חתום ותצורה פעילה.</p></div>
+<div><strong>התייעצות בכלי כללי</strong><p>התממה קודם. כך גם ברמה 2: הזהות לא נחוצה, ורמה 2 היא רשת ביטחון.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="sources"><div class="wrap">
+<h2 style="font-size:28px">מקורות ורקע</h2>
+<ul class="src">
+<li><a href="https://www.loc.gov/item/global-legal-monitor/2025-11-17/israel-amendment-to-privacy-protection-law-goes-into-effect/">תיקון 13 לחוק הגנת הפרטיות נכנס לתוקף (14.8.2025)</a></li>
+<li><a href="https://www.shibolet.com/טיוטת-הנחיית-הרשות-להגנת-הפרטיות-בעני/">טיוטת הנחיית הרשות להגנת הפרטיות על מערכות AI (אפריל 2025)</a></li>
+<li><a href="https://www.maariv.co.il/news/health/article-1310252">הנחיות ההסתדרות הרפואית לשימוש ב-AI ברפואה</a></li>
+<li><a href="https://www.apa.org/topics/artificial-intelligence-machine-learning/ethical-guidance-ai-professional-practice">APA: הנחיות אתיות ל-AI בפרקטיקה פסיכולוגית</a></li>
+<li><a href="https://support.google.com/a/answer/3407054?hl=en">Google Workspace: HIPAA ו-BAA</a></li>
+<li><a href="https://support.claude.com/en/articles/13296973-hipaa-ready-enterprise-plans">Claude: תוכניות Enterprise מוכנות ל-HIPAA</a></li>
+</ul>
+</div></section>
+
+<footer><div class="wrap">מצב נכון לדצמבר 2026. המדריך נועד לחשיבה ולהדרכה מקצועית, ואינו ייעוץ משפטי. בשאלות של הסכמה, העברת מידע לחו״ל ורישום מאגר כדאי להתייעץ עם עורך דין שמתמחה בפרטיות.</div></footer>
+
+<script>
+{
+const T=[
+{k:'התייעצות על מטופל',a:['cond','אחרי התממה מלאה','כמו בהדרכה או מול עמית: בלי פרטים מזהים.'],b:['yes','כן, ועדיין מתממים','הזהות לא נחוצה. רמה 2 היא רשת ביטחון.'],c:['yes','כן','זו מטרתה, גם על חומר מזוהה.'],t:'התייעצות שגרתית על מקרה לא דורשת זהות, ולכן רמה 1 עם התממה טובה מספיקה.'},
+{k:'ניסוח מכתב או דוח',a:['cond','רק טיוטה מותממת','את הפרטים המזהים ממלאים ידנית, מחוץ לכלי.'],b:['yes','כן','בחשבון של הקליניקה בלבד.'],c:['yes','כן','והגרסה הסופית נשמרת ברשומה.'],t:'בכל רמה, הטקסט הסופי עובר עליכם לפני שהוא יוצא.'},
+{k:'תמלול וסיכום פגישה',a:['no','לא','הקלטה כמעט אי אפשר להתמם עד הסוף.'],b:['cond','כן, בהסכמה','בהסכמת המטופל להקלטה ולעיבוד.'],c:['cond','כן, בהסכמה','בהסכמת המטופל, והתוצר נשמר ברשומה.'],t:'כאן רמה 2 מכריעה: החומר עצמו מזהה.'},
+{k:'הכנה להדרכה או להרצאה',a:['cond','אחרי התממה','ושינוי פרטים שאפשר לזהות דרכם.'],b:['yes','כן','ועדיין משנים פרטים לפני הצגה לקהל.'],c:['yes','כן','ועדיין משנים פרטים לפני הצגה לקהל.'],t:'מה שמוצג לקהל עובר התממה בכל מקרה, בלי קשר לכלי.'},
+{k:'רשומה קלינית',a:['no','לא','אין הרשאות, תיעוד גישה או שמירה לפי דין.'],b:['cond','לא מומלץ','אפשרי טכנית, אבל חסרים כלים של רשומה.'],c:['yes','כן','זה מקומה: הרשאות לפי מטופל ויומן גישה.'],t:'הרשומה המחייבת שייכת למערכת שנבנתה לכך.'},
+{k:'מחקר על נתוני מטופלים',a:['no','לא','גם לא אחרי התממה עצמאית.'],b:['cond','רק באישור','באישור ועדת אתיקה ולפי הפרוטוקול.'],c:['cond','רק באישור','באישור ועדת אתיקה ולפי הפרוטוקול.'],t:'במחקר, אישור ועדת האתיקה קודם לבחירת הכלי.'}];
+const BL={yes:'מותר',cond:'בתנאי',no:'לא'};
+const chips=document.getElementById('chips');
+chips.innerHTML=T.map((s,i)=>'<button class="chip" type="button" id="sc'+i+'" aria-pressed="'+(i==0)+'">'+s.k+'</button>').join('');
+const cell=x=>'<span class="badge b-'+x[0]+'">'+BL[x[0]]+': '+x[1]+'</span><p>'+x[2]+'</p>';
+const show=i=>{const s=T[i];['a','b','c'].forEach((k,j)=>{const el=document.getElementById('v'+(j+1));el.classList.add('fade');setTimeout(()=>{el.innerHTML=cell(s[k]);el.classList.remove('fade')},140)});document.getElementById('tip').textContent=s.t;chips.querySelectorAll('.chip').forEach((c,j)=>c.setAttribute('aria-pressed',j==i))};
+chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)show(+b.id.slice(2))});
+show(0);
+
+const P=[
+['״מאובטח״ אינו ״מורשה״','הצפנה ותקני אבטחה אומרים שהספק שומר טוב על המידע. הם לא אומרים שמותר לכם להעביר אליו מידע טיפולי.'],
+['החשבון לא שלכם','חשבון של מעסיק, מוסד או חברה הוא גוף שלישי ביחס למטופלים, גם אם יש בו BAA. מנהלי החשבון יכולים בדרך כלל לייצא את הנתונים.'],
+['BAA אמריקאי, הדין ישראלי','מאז תיקון 13 (אוגוסט 2025) מידע טיפולי הוא ״מידע בעל רגישות מיוחדת״. קובעים תקנות אבטחת המידע, הכללים להעברה לחו״ל ומיקור חוץ.'],
+['התממה קשה מכפי שנראית','צירוף של גיל, עיר, מוסד ואירוע מזהה אדם גם בלי שם. הקלטה ותמלול כמעט אי אפשר להתמם עד הסוף.'],
+['גם מה שהמודל מסיק הוא מידע אישי','לפי טיוטת הנחיית הרשות להגנת הפרטיות, היסק או הערכה שהמערכת יוצרת על אדם מזוהה הם מידע אישי שהחוק חל עליו.'],
+['האחריות נשארת אצלכם','ההחלטה הקלינית והתיעוד שלכם. בודקים כל פלט, שמים לב להמצאות ולהטיות, ומיידעים את המטופל כשה-AI משפיע על הטיפול.']];
+document.getElementById('probs').innerHTML=P.map((p,i)=>'<article class="prob"><span class="n">'+(i+1)+'</span><h3>'+p[0]+'</h3><p>'+p[1]+'</p></article>').join('');
+
+const L=['רמה 1','רמה 2','רמה 3'];
+const R=[
+['g','מה מבדיל בין הרמות'],
+['התחייבות למידע בריאותי','<b>אין.</b> לרוב יש הנחיה מפורשת לא להעלות','<b>יש</b>, אחרי חתימה והפעלה של תצורה ייעודית','<b>מובנית</b>, זו מטרת המוצר'],
+['איפה המידע יושב','שרתי הספק, לרוב בחו״ל','שרתי הספק, לעיתים עם בחירת אזור','תלוי בספק, כדאי לשאול'],
+['הרשאות ותיעוד גישה','ברמת חשבון בלבד','אפשרי, אבל אתם מגדירים ומתחזקים','לפי מטופל ותיק, עם יומן גישה'],
+['שמירה ומחיקה','לפי מדיניות הספק','לפי מדיניות שהארגון קובע','לפי חובות שמירת רשומות'],
+['יכולות AI','מלאות','מלאות, חלק עשויות להיחסם','<b>מותאמות</b> לעבודה קלינית'],
+['g','מה מותר בכל רמה'],
+['תנאי סף','<b>התממה מלאה</b> לפני כל העלאה','<b>חשבון של הקליניקה</b>, BAA פעיל, עמידה בדין הישראלי','ספק שעומד בתקנות, והסכם עיבוד חתום',1],
+['התייעצות על מטופל','<b>כן</b>, על חומר מותמם, כמו בהדרכה','<b>כן.</b> ועדיין מתממים: הזהות לא נחוצה','<b>כן.</b> זו מטרתה, גם על חומר מזוהה',1],
+['תמלול או דוח אבחוני מלא','<b>לא.</b> קשה להתמם עד הסוף','<b>כן.</b> כאן רמה 2 מכריעה','<b>כן</b>, ונשמר ברשומה',1],
+['v','חומר מותמם בלבד','חומר מזוהה, בחשבון של הקליניקה','כל העבודה הקלינית, כולל הרשומה']];
+document.getElementById('tb').innerHTML=R.map(r=>{
+if(r[0]=='g')return '<tr class="grp"><td colspan="4">'+r[1]+'</td></tr>';
+if(r[0]=='v')return '<tr class="verd"><th scope="row">מתאים ל…</th>'+r.slice(1).map((c,j)=>'<td data-l="'+L[j]+'">'+c+'</td>').join('')+'</tr>';
+return '<tr><th scope="row">'+r[0]+'</th>'+r.slice(1,4).map((c,j)=>'<td data-l="'+L[j]+'"'+(r[4]&&j==1?' class="key"':'')+'>'+c+'</td>').join('')+'</tr>'}).join('');
+
+const C=[
+['חוזה ובעלות',[['החשבון בבעלות הקליניקה','לא של מעסיק, מוסד או חברה שאתם עובדים איתה.'],['הסכם עיבוד או BAA חתום, והתצורה פעילה','״התוכנית תומכת ב-HIPAA״ עוד לא אומר שההסכם בתוקף.'],['ידוע מי עוד יכול לגשת','מנהלי חשבון, תמיכה של הספק, ספקי משנה.'],['המידע לא משמש לאימון מודלים','כולל מה שנשלח דרך כפתורי משוב.']]],
+['המידע עצמו',[['ידוע איפה המידע יושב','באיזו מדינה או אזור, והאם מותר להעביר אליו.'],['ידוע כמה זמן הוא נשמר, ואיך מוחקים','כולל גיבויים ושיחות שסומנו לבדיקה.'],['אפשר לייצא את המידע ולעזוב','בלי להיות תלויים בספק אחד.'],['הספק מתחייב להודיע על דליפה','ויש לכם נוהל מה עושים אם זה קורה.']]],
+['אבטחה',[['אימות דו-שלבי לכל משתמש',''],['הרשאות לפי משתמש, ובמערכת קלינית לפי מטופל',''],['יומן גישה שאפשר לבדוק','מי צפה במה ומתי.'],['מכשירים מוגנים','סיסמה, הצפנה ונעילה אוטומטית במחשב ובטלפון.']]],
+['קליני ואתי',[['המטופל יודע, ובמידת הצורך מסכים','במיוחד להקלטה ולתמלול.'],['מעלים רק את המינימום הנחוץ','גם בסביבה מורשית.'],['בודקים כל פלט לפני שימוש','המצאות, הטיות וטעויות של הקשר.'],['מתעדים בתיק מה נעשה עם AI','ומה הוחלט, ועל ידי מי.'],['מכירים את מגבלות הכלי','ומה הוא לא נועד לעשות.']]]];
+const cl=document.getElementById('cl');let id=0;
+cl.innerHTML=C.map(g=>'<div class="grp2"><h3>'+g[0]+'</h3>'+g[1].map(it=>'<label for="q'+id+'"><input type="checkbox" id="q'+(id++)+'"><span>'+it[0]+(it[1]?'<small>'+it[1]+'</small>':'')+'</span></label>').join('')+'</div>').join('');
+const boxes=[...cl.querySelectorAll('input')];
+const upd=()=>{const n=boxes.filter(b=>b.checked).length;document.getElementById('pb').style.width=(n/boxes.length*100)+'%';document.getElementById('pc').textContent=n+' מתוך '+boxes.length+' נבדקו'};
+cl.addEventListener('change',upd);
+document.getElementById('rs').addEventListener('click',()=>{boxes.forEach(b=>b.checked=false);upd()});
+upd();
+
+document.getElementById('ids').innerHTML=['שם ושם משפחה','מספר זהות','תאריך לידה (משאירים טווח גיל)','כתובת ועיר קטנה','טלפון ומייל','בית ספר או מקום עבודה','שמות של בני משפחה','תאריכים של אירועים','מקצוע נדיר','אירוע שפורסם בתקשורת','פרט רפואי ייחודי','תמונות והקלטות'].map(x=>'<span>'+x+'</span>').join('');
+}
+</script>
+</body>
+</html>
